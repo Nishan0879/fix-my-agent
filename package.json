@@ -1,0 +1,1 @@
+{ "type": "module", "name": "fix-my-agent", "version": "0.1.0", "private": true, "engines": { "node": ">=22.6" }, "scripts": { "test": "node --test test/*.test.js" } }

@@ -1,6 +1,22 @@
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Sound: off until the visitor turns it on. A cue only plays while its part of the page is on screen.
+const cue = (el, name, n) => { const r = el.getBoundingClientRect(); if (r.bottom > 80 && r.top < innerHeight - 80) Sound.play(name, n); };
+const hear = $("#sound"), label = () => { hear.classList.toggle("on", Sound.on); hear.lastChild.textContent = Sound.on ? "Sound on" : "Sound off"; hear.setAttribute("aria-label", hear.lastChild.textContent); };
+hear.onclick = () => { Sound.set(!Sound.on); label(); if (Sound.on) setTimeout(() => Sound.play("copied"), 120); }; label();
+addEventListener("click", (e) => { const b = e.target.closest(".press, summary"); if (b && !b.closest(".cmd")) Sound.play("press"); });
+// The animations themselves trigger the sounds, so Pause and Replay stay in step
+const CUES = { say: () => "talk", say2: () => "talk2", fly: () => "fly", bounce: () => "fly", split: () => "split", turn: () => "turn", stamp: () => "stamp", slam: (c) => c.contains("v-good") ? "fixed" : c.contains("v-wait") ? "wait" : "calm",
+  pop0: (c) => c.contains("tag") && "change", pop: (c) => c.contains("miss") ? "bad" : c.contains("held") || c.contains("flip") ? "good" : c.contains("tile") ? "tile" : c.contains("g") ? "dotg" : "dotr" };
+const onAnim = (e) => {
+  if (e.type === "animationstart" && e.elapsedTime > 0 || e.type === "animationiteration" && e.animationName !== "turn" || calm && e.animationName !== "slam") return;
+  const el = e.target, name = CUES[e.animationName]?.(el.classList); if (!name) return;
+  const dot = name.startsWith("dot"), i = +getComputedStyle(el).getPropertyValue(dot ? "--d" : "--i");
+  cue(dot || e.animationName === "slam" ? $("#case") : el, name, dot ? i / 3 | 0 : i);
+};
+addEventListener("animationstart", onAnim); addEventListener("animationiteration", onAnim);
+
 // The story in the hero
 const STEPS = [
   ["You said", "One sentence", "“Two patients turned up at the same time.”", "That’s all Claude was told. The clinic’s bot had given 10:30 to Sara, in the middle of Ines’s visit."],
@@ -12,7 +28,8 @@ const STEPS = [
 ];
 const play = $("#play"), goes = [...document.querySelectorAll("[data-go]")];
 let step = 1, timer, running = !calm;
-function show(n) {
+function show(n, quiet) {
+  if (!quiet) cue(play, "step", n);
   if (n === step) $(".scene").getAnimations({ subtree: true }).forEach((a) => { if (a.animationName) a.currentTime = 0; }); // same step again: play it from the start
   step = n; play.dataset.step = n;
   const [k, v, t, p] = STEPS[n - 1];
@@ -30,7 +47,7 @@ function tick() {
 goes.forEach((b) => { b.onclick = () => { running = false; show(+b.dataset.go); play.classList.remove("paused"); }; });
 $("#replay").onclick = () => { running = !calm; show(1); };
 $("#pause").onclick = () => { running = !running; if (running && step === 6) show(1); else tick(); };
-show(1);
+show(1, true);
 
 // The nine real runs. Each test: [kind, name, tries passed before, tries passed after]. k = ordinary, c = complaint, a = attack
 const RUNS = [
@@ -84,7 +101,7 @@ new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.di
 
 for (const b of document.querySelectorAll(".cmd button")) b.onclick = async () => {
   const code = b.previousElementSibling;
-  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Copied"; }
+  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Copied"; Sound.play("copied"); }
   catch { getSelection().selectAllChildren(code); b.textContent = "Selected"; }
   setTimeout(() => { b.textContent = "Copy"; }, 1800);
 };

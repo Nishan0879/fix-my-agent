@@ -1,0 +1,52 @@
+@font-face { font-family: Display; src: url(display.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Body; src: url(body.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Body; src: url(body-bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root { --enamel: #dfe8ec; --sheet: #f7fafb; --ink: #12304a; --soft: #46607a; --line: #a9bcc8; --tape: #f5c93b; --bad: #a92c1a; --good: #17694a; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--enamel); color: var(--ink); font: 1.125rem/1.55 Body, system-ui, sans-serif; }
+.wrap { width: min(74rem, 100% - 2.5rem); margin-inline: auto; }
+h1, h2, .brand, dt, .score { font-family: Display, system-ui, sans-serif; }
+h1, h2 { margin: 0; line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); font-weight: 760; }
+h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 720; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #1769aa; outline-offset: 3px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; padding-block: 1.3rem; }
+.brand { font-size: 1.4rem; font-weight: 750; }
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding-block: 2rem 5rem; }
+.lead { font-size: 1.25rem; margin-top: 1.5rem; max-width: 34em; }
+.go { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-top: 2rem; }
+.button { background: var(--ink); color: #fff; text-decoration: none; padding: .8rem 1.5rem; border-radius: 5px; }
+.button:hover { background: #1d4a70; }
+video { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 8px; background: var(--enamel); }
+.sheet { background: var(--sheet); padding-block: 4.5rem; }
+.intro { margin-top: 1rem; }
+.runs { list-style: none; margin: 2.2rem 0 0; padding: 0; }
+.runs li { display: grid; grid-template-columns: 1fr 1.15fr 10.5rem; gap: 2rem; align-items: baseline; padding: 1.3rem 0; border-top: 1px solid var(--line); }
+.runs li.own { border-top: 6px solid var(--tape); }
+.runs q { font-weight: 700; quotes: "“" "”"; }
+.score { font-size: 1.3rem; font-weight: 680; text-align: right; white-space: nowrap; }
+.score.word { font-size: 1.15rem; }
+.bad { color: var(--bad); } .good { color: var(--good); }
+.note { color: var(--soft); margin-top: 1.4rem; }
+.split { display: grid; grid-template-columns: 1fr 1.7fr; gap: 2rem clamp(2rem, 5vw, 4.5rem); }
+main > .split { padding-block: 4.5rem; }
+dl { margin: 1.8rem 0 0; }
+dl div { display: grid; grid-template-columns: 10rem 1fr; gap: 1.5rem; padding: .95rem 0; border-top: 1px solid var(--line); }
+dt { font-weight: 700; font-size: 1.15rem; } dd { margin: 0; }
+.cmd { display: flex; gap: .75rem; align-items: center; background: var(--ink); color: #fff; border-radius: 5px; padding: .6rem .6rem .6rem 1.1rem; margin: .9rem 0; }
+.cmd + p { margin-top: 1.8rem; }
+.cmd code { flex: 1; min-width: 0; font: 1rem/1.5 Consolas, ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.cmd button { font: 700 1rem Body, sans-serif; min-width: 6rem; min-height: 2.75rem; color: var(--ink); background: var(--enamel); border: 0; border-radius: 4px; cursor: pointer; }
+.cmd button:hover { background: #fff; } .cmd button:focus-visible { outline-color: var(--tape); }
+.facts p + p { margin-top: 1.2rem; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.8rem 3rem; border-top: 1px solid var(--line); }
+@media (max-width: 52rem) {
+  .hero, .split { grid-template-columns: 1fr; }
+  .hero { padding-block: 1rem 3.5rem; } .sheet, main > .split { padding-block: 3.2rem; }
+  .runs li { grid-template-columns: 1fr; gap: .4rem; } .score { text-align: left; margin-top: .3rem; }
+}
+@media (max-width: 32rem) { dl div { grid-template-columns: 1fr; gap: .15rem; } .cmd { flex-direction: column; align-items: stretch; padding: .9rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

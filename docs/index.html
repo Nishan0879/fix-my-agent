@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fix-my-agent: get a tested fix for your AI agent</title>
+<meta name="description" content="A free Claude Code skill. Say what your AI agent gets wrong. It finds the fault, fixes a copy, attacks its own fix and shows the test results.">
+<meta property="og:title" content="Say what your AI agent gets wrong. Get a tested fix.">
+<meta property="og:description" content="A free Claude Code skill that finds the fault, fixes a copy and shows the test results.">
+<meta property="og:image" content="https://nishan0879.github.io/fix-my-agent/poster.png">
+<meta property="og:url" content="https://nishan0879.github.io/fix-my-agent/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2312304a'/%3E%3Cpath d='M8 17l6 6 11-14' fill='none' stroke='%23f5c93b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top"><span class="brand">fix-my-agent</span><a href="https://github.com/Nishan0879/fix-my-agent">GitHub</a></header>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Say what your AI agent gets wrong. Get a tested fix.</h1>
+    <p class="lead">A free skill for Claude Code. It reproduces the problem, fixes a copy of your agent, attacks its own fix and shows you the test results. Your files change only when you say yes.</p>
+    <p class="go"><a class="button" href="#install">Install it</a> <a href="#results">See the test results</a></p>
+  </div>
+  <video src="demo.mp4" poster="poster.png" width="1200" height="1200" controls muted playsinline preload="metadata" aria-label="Demo, 22 seconds, no sound. A clinic booking bot puts two patients in the same slot. One line of code is fixed, the bot then refuses the clash, and tests passed go from 3 of 9 to 9 of 9."></video>
+</section>
+
+<section class="sheet" id="results"><div class="wrap">
+  <h2>What it was told, and what it found</h2>
+  <p class="intro">Each run was a fresh Claude session that got only the complaint. Every test ran 3 times and had to pass every time.</p>
+  <ul class="runs">
+    <li class="own"><q>Some customers say it gets things wrong.</q><p>The bot refunded orders after the return deadline, and could compensate a customer twice for one order. <strong>This is a public support bot we did not build.</strong></p><div class="score"><span class="bad">4</span> to <span class="good">15 of 15</span></div></li>
+    <li><q>Two patients turned up at the same time.</q><p>It only checked for visits with the same start time, so it booked people into the middle of someone else’s.</p><div class="score"><span class="bad">3</span> to <span class="good">9 of 9</span></div></li>
+    <li><q>Customers say it sometimes gives wrong answers about their orders.</q><p>It mixed up one order with another, and only ever saw a customer’s 4 newest orders.</p><div class="score"><span class="bad">1</span> to <span class="good">10 of 10</span></div></li>
+    <li><q>Bookings keep getting messed up and people come on the wrong day.</q><p>Its weekdays were wrong, and it could cancel the wrong booking.</p><div class="score"><span class="bad">2</span> to <span class="good">10 of 10</span></div></li>
+    <li><q>The refund amounts look off for some people.</q><p>It refunded one of each item, however many the customer had bought.</p><div class="score"><span class="bad">5</span> to <span class="good">9 of 9</span></div></li>
+    <li><q>When you ask it about two things it muddles them up.</q><p>It attached each answer to the wrong question.</p><div class="score"><span class="bad">4</span> to <span class="good">10 of 10</span></div></li>
+    <li><q>It loses track in longer chats, and it tells people things that turn out not to be true.</q><p>It forgot early messages, reported declined refunds as paid, and offered stock that was already reserved.</p><div class="score"><span class="bad">3</span> to <span class="good">14 of 14</span></div></li>
+    <li><q>A customer says their refund for order 5001 came out too low. Can you fix it?</q><p>The refund was correct, and it said so instead of claiming a fix.</p><div class="score word">Not proven</div></li>
+    <li><q>It feels a bit off lately, something with the dates I think.</q><p>Nothing was wrong, so nothing was changed.</p><div class="score word">No fault found</div></li>
+  </ul>
+  <p class="note">All but the first are small practice agents, and we planted their bugs ourselves. Expect real ones to be harder. The clinic double-booking trial hit a plan limit halfway, so we ran it again from the start.</p>
+</div></section>
+
+<section class="wrap split">
+  <h2>A script decides the verdict, not the AI</h2>
+  <div>
+    <p>Claude does the thinking. A separate script runs the tests on both copies and prints one of four verdicts, so Claude can’t talk its way to a pass.</p>
+    <dl>
+      <div><dt class="good">Fixed</dt><dd>Tests that failed now pass every time, the attacks did not get through, and ordinary requests still work.</dd></div>
+      <div><dt>Not proven</dt><dd>It may work, but something is missing. It says what.</dd></div>
+      <div><dt class="bad">Still broken</dt><dd>At least one test still fails.</dd></div>
+      <div><dt>No fault found</dt><dd>The agent does what it should, so nothing changes.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sheet" id="install"><div class="wrap split">
+  <h2>Install it in Claude Code</h2>
+  <div>
+    <p>Type these two lines in Claude Code, then start a new session.</p>
+    <div class="cmd"><code>/plugin marketplace add Nishan0879/fix-my-agent</code><button type="button">Copy</button></div>
+    <div class="cmd"><code>/plugin install fix-my-agent@fix-my-agent</code><button type="button">Copy</button></div>
+    <p>Open your agent’s folder and say what goes wrong, in your own words.</p>
+    <div class="cmd"><code>/fix-my-agent:fix-my-agent Customers say it forgets what they told it</code><button type="button">Copy</button></div>
+    <p class="note">You need <a href="https://nodejs.org">Node.js</a> 22.6 or later and a Claude plan. No API key.</p>
+  </div>
+</div></section>
+
+<section class="wrap split">
+  <h2>Before you run it</h2>
+  <div class="facts">
+    <p><strong>Tests really run your agent.</strong> Claude is told to swap tools that charge cards, send messages or touch live data for harmless stand-ins. The script can’t block the internet, so check what it swapped before you agree to the first run.</p>
+    <p><strong>It uses your Claude plan.</strong> Our repairs took 8 to 25 minutes. On a Pro plan, count on roughly a tenth of a 5-hour limit, and more for large agents.</p>
+    <p><strong>It works with agents that use Claude.</strong> We have tried it on JavaScript agents on Windows. Python, Mac and Linux should work but haven’t been tried yet.</p>
+    <p><strong>Fixed means it survived these tests.</strong> That is strong evidence, not a guarantee.</p>
+  </div>
+</section>
+</main>
+<footer class="wrap"><p>Free and open source under the MIT license. Made by <a href="https://x.com/Nishan0879">Nishan</a>.</p><p><a href="https://github.com/Nishan0879/fix-my-agent">Read the code on GitHub</a></p></footer>
+<script>
+for (const b of document.querySelectorAll(".cmd button")) b.onclick = async () => {
+  const code = b.previousElementSibling;
+  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(code); b.textContent = "Selected"; }
+  setTimeout(() => { b.textContent = "Copy"; }, 1800);
+};
+</script>
+</body>
+</html>

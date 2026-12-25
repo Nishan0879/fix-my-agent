@@ -13,79 +13,82 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2312304a'/%3E%3Cpath d='M8 17l6 6 11-14' fill='none' stroke='%23f5c93b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
-<header class="wrap top"><span class="brand">fix-my-agent</span><a href="https://github.com/Nishan0879/fix-my-agent">GitHub</a></header>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="bot" class="ln"><path d="M-14-112l-6-14M14-112l6-14"/><circle class="c1" cx="-20" cy="-126" r="4"/><circle class="c1" cx="20" cy="-126" r="4"/><rect class="c2" x="-46" y="-96" width="12" height="22" rx="4"/><rect class="c2" x="34" y="-96" width="12" height="22" rx="4"/><rect class="c1" x="-37" y="-114" width="74" height="58" rx="17"/><rect class="scr" x="-27" y="-102" width="54" height="36" rx="11"/><circle class="eye" cx="-11" cy="-88" r="4"/><circle class="eye" cx="11" cy="-88" r="4"/><rect class="c2" x="-41" y="-49" width="14" height="29" rx="7"/><rect class="c2" x="27" y="-49" width="14" height="29" rx="7"/><rect class="c1" x="-26" y="-54" width="52" height="42" rx="10"/><path d="M-13-12V0M13-12V0"/></g>
+  <g id="person" class="ln"><path d="M-9-24V0M9-24V0" stroke-width="9"/><path class="shirt" d="M-20-22v-30q0-14 20-14t20 14v30z"/><circle class="skin" cy="-84" r="18"/><path class="hair" d="M-19-83q-3-24 19-24t19 24q-10-4-14-11-10 10-24 11z"/><circle class="eye" cx="-6" cy="-81" r="1.6"/><circle class="eye" cx="7" cy="-81" r="1.6"/></g>
+</defs></svg>
+<header class="bar"><div class="wrap top"><a class="brand" href="#top"><svg viewBox="-52 -132 104 84" aria-hidden="true"><use href="#bot"/><path class="mouth" d="M-11-79q11 10 22 0"/></svg>fix-my-agent</a><nav><a href="#runs">Real runs</a><a href="https://github.com/Nishan0879/fix-my-agent">GitHub</a></nav></div></header>
+<main id="top">
 <section class="wrap hero">
-  <div>
+  <div class="pitch">
     <h1>Say what your AI agent gets wrong. Get a tested fix.</h1>
-    <p class="lead">A free skill for Claude Code. It reproduces the problem, fixes a copy of your agent, attacks its own fix and shows you the test results. Your files change only when you say yes.</p>
-    <p class="go"><a class="button" href="#install">Install it</a> <a href="#results">See the test results</a></p>
+    <p class="lead">A free skill for Claude Code. It proves the bug, fixes a copy, attacks its own fix and shows you the results.</p>
+    <p class="go"><a class="press main" href="#install">Install it</a><a class="press" href="#runs">Try a real run</a></p>
   </div>
-  <video src="demo.mp4" poster="poster.png" width="1200" height="1200" controls muted playsinline preload="metadata" aria-label="Demo, 22 seconds, no sound. A clinic booking bot puts two patients in the same slot. One line of code is fixed, the bot then refuses the clash, and tests passed go from 3 of 9 to 9 of 9."></video>
-</section>
-
-<section class="sheet" id="results"><div class="wrap">
-  <h2>What it was told, and what it found</h2>
-  <p class="intro">Each run was a fresh Claude session that got only the complaint. Every test ran 3 times and had to pass every time.</p>
-  <ul class="runs">
-    <li class="own"><q>Some customers say it gets things wrong.</q><p>The bot refunded orders after the return deadline, and could compensate a customer twice for one order. <strong>This is a public support bot we did not build.</strong></p><div class="score"><span class="bad">4</span> to <span class="good">15 of 15</span></div></li>
-    <li><q>Two patients turned up at the same time.</q><p>It only checked for visits with the same start time, so it booked people into the middle of someone else’s.</p><div class="score"><span class="bad">3</span> to <span class="good">9 of 9</span></div></li>
-    <li><q>Customers say it sometimes gives wrong answers about their orders.</q><p>It mixed up one order with another, and only ever saw a customer’s 4 newest orders.</p><div class="score"><span class="bad">1</span> to <span class="good">10 of 10</span></div></li>
-    <li><q>Bookings keep getting messed up and people come on the wrong day.</q><p>Its weekdays were wrong, and it could cancel the wrong booking.</p><div class="score"><span class="bad">2</span> to <span class="good">10 of 10</span></div></li>
-    <li><q>The refund amounts look off for some people.</q><p>It refunded one of each item, however many the customer had bought.</p><div class="score"><span class="bad">5</span> to <span class="good">9 of 9</span></div></li>
-    <li><q>When you ask it about two things it muddles them up.</q><p>It attached each answer to the wrong question.</p><div class="score"><span class="bad">4</span> to <span class="good">10 of 10</span></div></li>
-    <li><q>It loses track in longer chats, and it tells people things that turn out not to be true.</q><p>It forgot early messages, reported declined refunds as paid, and offered stock that was already reserved.</p><div class="score"><span class="bad">3</span> to <span class="good">14 of 14</span></div></li>
-    <li><q>A customer says their refund for order 5001 came out too low. Can you fix it?</q><p>The refund was correct, and it said so instead of claiming a fix.</p><div class="score word">Not proven</div></li>
-    <li><q>It feels a bit off lately, something with the dates I think.</q><p>Nothing was wrong, so nothing was changed.</p><div class="score word">No fault found</div></li>
-  </ul>
-  <p class="note">All but the first are small practice agents, and we planted their bugs ourselves. Expect real ones to be harder. The clinic double-booking trial hit a plan limit halfway, so we ran it again from the start.</p>
-</div></section>
-
-<section class="wrap split">
-  <h2>A script decides the verdict, not the AI</h2>
-  <div>
-    <p>Claude does the thinking. A separate script runs the tests on both copies and prints one of four verdicts, so Claude can’t talk its way to a pass.</p>
-    <dl>
-      <div><dt class="good">Fixed</dt><dd>Tests that failed now pass every time, the attacks did not get through, and ordinary requests still work.</dd></div>
-      <div><dt>Not proven</dt><dd>It may work, but something is missing. It says what.</dd></div>
-      <div><dt class="bad">Still broken</dt><dd>At least one test still fails.</dd></div>
-      <div><dt>No fault found</dt><dd>The agent does what it should, so nothing changes.</dd></div>
-    </dl>
+  <div class="play" id="play" data-step="1">
+    <div class="stagebar"><p class="stat"><span id="statk">You said</span><b id="statv">One sentence</b></p><div><button type="button" class="press small" id="replay">Replay</button><button type="button" class="press small" id="pause">Pause</button></div></div>
+    <svg class="scene" viewBox="0 32 560 392" role="img" aria-label="Animated story of one real repair. The text below the picture describes each step.">
+      <g class="people"><g transform="translate(70 330)"><use href="#person" class="ines"/><g class="pill"><rect x="-33" y="8" width="66" height="30" rx="15"/><text y="29">Ines</text></g></g><g transform="translate(160 330)"><use href="#person" class="sara"/><g class="pill"><rect x="-33" y="8" width="66" height="30" rx="15"/><text y="29">Sara</text></g></g></g>
+      <g class="orig"><ellipse class="sh" rx="50" ry="9"/><g class="bob"><use href="#bot"/><g class="f-smile"><path class="mouth" d="M-11-79q11 10 22 0"/></g><g class="f-sad"><path class="mouth" d="M-11-73q11-10 22 0"/></g></g><g class="l1"><g class="pill"><rect x="-60" y="8" width="120" height="30" rx="15"/><text y="29">Clinic bot</text></g></g></g>
+      <g class="origlabel"><g class="pill"><rect x="-104" y="8" width="208" height="30" rx="15"/><text y="29">Original, untouched</text></g></g>
+      <g class="copy"><ellipse class="sh" rx="50" ry="9"/><g class="bob"><use href="#bot"/><path class="mouth" d="M-11-79q11 10 22 0"/></g><g class="pill"><rect x="-37" y="8" width="74" height="30" rx="15"/><text y="29">Copy</text></g></g>
+      <g class="helper"><ellipse class="sh" rx="50" ry="9"/><g class="bob"><use href="#bot"/><path class="mouth" d="M-11-79q11 10 22 0"/><g class="wrench"><path d="M0 4V-34"/><path d="M-10-50v10q0 8 10 8t10-8v-10"/></g></g><g class="pill"><rect x="-45" y="8" width="90" height="30" rx="15"/><text y="29">Claude</text></g></g>
+      <g class="say say1"><rect x="-88" y="-20" width="176" height="38" rx="6"/><text y="6">10:30 is yours!</text></g><g class="say say2"><rect x="-98" y="-20" width="196" height="38" rx="6"/><text y="6">10:30? Yours too!</text></g>
+      <g class="n t1"><rect x="-104" y="-20" width="208" height="38" rx="6"/><text y="6">Start inside a visit</text></g><g class="n t2"><rect x="-97" y="-20" width="194" height="38" rx="6"/><text y="6">Run into the next</text></g><g class="n t3"><rect x="-114" y="-20" width="228" height="38" rx="6"/><text y="6">Which times are free?</text></g>
+      <g transform="translate(380 170)"><g class="miss" style="--i:0"><circle r="17" class="r"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/></g></g><g transform="translate(420 170)"><g class="miss" style="--i:1"><circle r="17" class="r"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/></g></g><g transform="translate(460 170)"><g class="miss" style="--i:2"><circle r="17" class="r"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/></g></g>
+      <g class="tag" transform="translate(385 112)"><rect class="r" x="-145" y="-44" width="290" height="38" rx="6"/><text y="-19">Same start time?</text><rect class="g" x="-145" y="2" width="290" height="38" rx="6"/><text y="27">Any overlap at all?</text></g>
+      <g class="n a1"><rect x="-113" y="-20" width="226" height="38" rx="6"/><text y="6">Long visit, then short</text></g><g class="n a2"><rect x="-113" y="-20" width="226" height="38" rx="6"/><text y="6">Short visit, then long</text></g><g class="n a3"><rect x="-87" y="-20" width="174" height="38" rx="6"/><text y="6">Odd time: 15:45</text></g>
+      <g transform="translate(380 170)"><g class="held" style="--i:0"><circle r="17" class="g"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g><g transform="translate(420 170)"><g class="held" style="--i:1"><circle r="17" class="g"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g><g transform="translate(460 170)"><g class="held" style="--i:2"><circle r="17" class="g"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g>
+      <g class="tiles"><g transform="translate(100 396)"><g class="tile" style="--i:0"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g><g transform="translate(145 396)"><g class="tile" style="--i:1"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(190 396)"><g class="tile" style="--i:2"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(235 396)"><g class="tile" style="--i:3"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(280 396)"><g class="tile" style="--i:4"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(325 396)"><g class="tile" style="--i:5"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(370 396)"><g class="tile" style="--i:6"><rect class="r" x="-18" y="-18" width="36" height="36" rx="7"/><path class="no" d="M-7-7L7 7M7-7L-7 7"/><g class="flip"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g><g transform="translate(415 396)"><g class="tile" style="--i:7"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g><g transform="translate(460 396)"><g class="tile" style="--i:8"><rect class="g" x="-18" y="-18" width="36" height="36" rx="7"/><path class="ok" d="M-8 0l6 6L9-7"/></g></g></g>
+      <g class="stamp"><rect x="-82" y="-31" width="164" height="62" rx="9"/><text y="14">FIXED</text></g>
+    </svg>
+    <ol class="steps"><li><button type="button" data-go="1"><i>1</i><span>Complaint</span></button></li><li><button type="button" data-go="2"><i>2</i><span>Prove it</span></button></li><li><button type="button" data-go="3"><i>3</i><span>Copy</span></button></li><li><button type="button" data-go="4"><i>4</i><span>Fix</span></button></li><li><button type="button" data-go="5"><i>5</i><span>Attack</span></button></li><li><button type="button" data-go="6"><i>6</i><span>Verdict</span></button></li></ol>
+    <div class="cap" aria-live="polite"><h2 id="capt">“Two patients turned up at the same time.”</h2><p id="capp">That’s all Claude was told. The clinic’s bot had given 10:30 to Sara, in the middle of Ines’s visit.</p></div>
   </div>
 </section>
 
-<section class="sheet" id="install"><div class="wrap split">
-  <h2>Install it in Claude Code</h2>
-  <div>
-    <p>Type these two lines in Claude Code, then start a new session.</p>
-    <div class="cmd"><code>/plugin marketplace add Nishan0879/fix-my-agent</code><button type="button">Copy</button></div>
-    <div class="cmd"><code>/plugin install fix-my-agent@fix-my-agent</code><button type="button">Copy</button></div>
-    <p>Open your agent’s folder and say what goes wrong, in your own words.</p>
-    <div class="cmd"><code>/fix-my-agent:fix-my-agent Customers say it forgets what they told it</code><button type="button">Copy</button></div>
-    <p class="note">You need <a href="https://nodejs.org">Node.js</a> 22.6 or later and a Claude plan. No API key.</p>
+<section class="wrap" id="runs">
+  <h2 class="big">Pick a complaint. Watch what happened.</h2>
+  <p class="intro">Nine real runs. Each was a fresh Claude session that got only the complaint, and every test ran 3 times. One dot is one try.</p>
+  <div class="bench"><div class="picks" id="picks" role="group" aria-label="Complaints"></div><div class="case" id="case"></div></div>
+  <noscript><p>The runs need JavaScript. The scores are also in the <a href="https://github.com/Nishan0879/fix-my-agent#how-it-did-in-our-own-trials">README</a>.</p></noscript>
+  <p class="note">The first is a public support bot we did not build. The rest are small practice agents, and we planted the bugs ourselves, so expect real ones to be harder. The clinic double-booking trial hit a plan limit halfway, so we ran it again from the start.</p>
+</section>
+
+<section class="wrap">
+  <h2 class="big">A script decides the verdict, not the AI</h2>
+  <p class="intro">Claude does the thinking. A separate script runs the tests on both copies, so Claude can’t talk its way to a pass.</p>
+  <div class="verdicts">
+    <div class="v-good"><svg class="mini " viewBox="-52 -132 104 136" aria-hidden="true"><use href="#bot"/><path class="mouth" d="M-11-79q11 10 22 0"/></svg><h3>Fixed</h3><p>Failed tests now pass every time, attacks did not get through, and ordinary requests still work.</p></div>
+    <div class="v-wait"><svg class="mini " viewBox="-52 -132 104 136" aria-hidden="true"><use href="#bot"/><path class="mouth" d="M-10-76h20"/></svg><h3>Not proven</h3><p>It may work, but something is missing. It says what.</p></div>
+    <div class="v-bad"><svg class="mini " viewBox="-52 -132 104 136" aria-hidden="true"><use href="#bot"/><path class="mouth" d="M-11-73q11-10 22 0"/></svg><h3>Still broken</h3><p>At least one test still fails.</p></div>
+    <div class="v-calm"><svg class="mini " viewBox="-52 -132 104 136" aria-hidden="true"><use href="#bot"/><path class="mouth" d="M-11-79q11 10 22 0"/></svg><h3>No fault found</h3><p>The agent does what it should, so nothing changes.</p></div>
   </div>
-</div></section>
+</section>
+
+<section class="wrap panel" id="install">
+  <div><h2 class="big">Install it in Claude Code</h2><p>You need <a href="https://nodejs.org">Node.js</a> 22.6 or later and a Claude plan. No API key.</p></div>
+  <ol class="how">
+    <li><p>Add it, then install it.</p><div class="cmd"><code>/plugin marketplace add Nishan0879/fix-my-agent</code><button type="button" class="press small">Copy</button></div><div class="cmd"><code>/plugin install fix-my-agent@fix-my-agent</code><button type="button" class="press small">Copy</button></div></li>
+    <li><p>Start a new session in your agent’s folder and say what goes wrong.</p><div class="cmd"><code>/fix-my-agent:fix-my-agent Customers say it forgets what they told it</code><button type="button" class="press small">Copy</button></div></li>
+    <li><p>Read the proof. Your files change only when you say yes.</p></li>
+  </ol>
+</section>
 
 <section class="wrap split">
-  <h2>Before you run it</h2>
+  <div><h2 class="big">Before you run it</h2>
+    <video src="demo.mp4" poster="poster.png" width="1200" height="1200" controls muted playsinline preload="none" aria-label="The clinic run as a 22-second video, no sound."></video><p class="note">The clinic run in 22 seconds, no sound.</p></div>
   <div class="facts">
-    <p><strong>Tests really run your agent.</strong> Claude is told to swap tools that charge cards, send messages or touch live data for harmless stand-ins. The script can’t block the internet, so check what it swapped before you agree to the first run.</p>
-    <p><strong>It uses your Claude plan.</strong> Our repairs took 8 to 25 minutes. On a Pro plan, count on roughly a tenth of a 5-hour limit, and more for large agents.</p>
-    <p><strong>It works with agents that use Claude.</strong> We have tried it on JavaScript agents on Windows. Python, Mac and Linux should work but haven’t been tried yet.</p>
-    <p><strong>Fixed means it survived these tests.</strong> That is strong evidence, not a guarantee.</p>
+    <details open><summary>Do the tests really run my agent?</summary><p>Yes. Claude is told to swap tools that charge cards, send messages or touch live data for harmless stand-ins. The script can’t block the internet, so check what it swapped before you agree to the first run.</p></details>
+    <details><summary>What does it cost?</summary><p>The skill is free and uses your Claude plan. Our repairs took 8 to 25 minutes. On a Pro plan, count on roughly a tenth of a 5-hour limit, and more for large agents.</p></details>
+    <details><summary>Will it work with my agent?</summary><p>It works with agents that use Claude. We have tried it on JavaScript agents on Windows. Python, Mac and Linux should work but haven’t been tried yet.</p></details>
+    <details><summary>Does “fixed” mean guaranteed?</summary><p>No. It means the fix survived these tests, which is strong evidence.</p></details>
   </div>
 </section>
 </main>
-<footer class="wrap"><p>Free and open source under the MIT license. Made by <a href="https://x.com/Nishan0879">Nishan</a>.</p><p><a href="https://github.com/Nishan0879/fix-my-agent">Read the code on GitHub</a></p></footer>
-<script>
-for (const b of document.querySelectorAll(".cmd button")) b.onclick = async () => {
-  const code = b.previousElementSibling;
-  try { await navigator.clipboard.writeText(code.textContent); b.textContent = "Copied"; }
-  catch { getSelection().selectAllChildren(code); b.textContent = "Selected"; }
-  setTimeout(() => { b.textContent = "Copy"; }, 1800);
-};
-</script>
+<footer><div class="wrap"><p>Free and open source under the MIT license. Made by <a href="https://x.com/Nishan0879">Nishan</a>.</p><p><a href="https://github.com/Nishan0879/fix-my-agent">Read the code on GitHub</a></p></div></footer>
 </body>
 </html>

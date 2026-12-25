@@ -1,6 +1,6 @@
 {
   "name": "fix-my-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Finds the bug in your AI agent, fixes a copy, and proves the fix by running it before and after.",
   "author": { "name": "Nishan" },
   "license": "MIT",

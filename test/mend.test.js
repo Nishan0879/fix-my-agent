@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { start, run, verdict, apply, clean, decide } from "../scripts/mend.mjs";
+import { start, run, verdict, apply, clean, decide, luck } from "../scripts/mend.mjs";
 import { paths, readJson } from "../scripts/lib/project.js";
 
 // A tiny refund agent with no packages: it charges back one item however many were bought.
@@ -98,7 +98,7 @@ test("fixes that touch files they must not are refused", async () => {
 });
 
 test("a verdict needs attacks, a keep test and a reproduced fault", () => {
-  const r = (kind, version, pass) => ({ test: { id: kind, kind }, version, pass, passes: pass ? 2 : 0, repeats: 2 });
+  const r = (kind, version, pass) => ({ test: { id: kind, kind }, version, pass, passes: pass ? 3 : 0, repeats: 3 });
   const base = { changed: true, problems: [], leak: null, dropped: [] };
   assert.equal(decide({ ...base, results: [r("complaint", "original", false), r("complaint", "fixed", true)] }).reasons.length, 2);
   assert.match(decide({ ...base, results: [r("complaint", "original", true), r("complaint", "fixed", true), r("attack", "fixed", true), r("attack", "fixed", true), r("keep", "fixed", true)] }).reasons.join(), /nothing shows/);
@@ -112,4 +112,58 @@ test("the agent can't read outside its copy", async () => {
     await quiet(() => run(p.P, { on: "original", repeat: 1, play }));
     assert.match(readJson(path.join(p.P.runs, "one.original.json")).error, /ERR_ACCESS_DENIED|Access to this API/);
   } finally { p.end(); }
+});
+
+// An agent that is wrong only when the model says so: the played model answers 0 on chosen calls.
+const SHAKY = AGENT.replace('"You get " + 12 * 1', '"You get " + 12 * qty');
+async function shaky(wrongBefore, wrongAfter = () => false) {
+  const p = await project([T("three", "complaint", 3, 36), T("two", "attack", 2, 24), T("four", "attack", 4, 48), T("one", "keep", 1, 12)]);
+  fs.writeFileSync(path.join(p.P.original, "agent.js"), SHAKY); fs.writeFileSync(path.join(p.P.fixed, "agent.js"), SHAKY.replace("messages })", "messages, metadata: { user_id: \"fixed\" } })"));
+  const n = { before: 0, after: 0 }, others = { count: 0 };
+  const playing = (req) => {
+    const said = play(req); if (said[0].text !== "3") { others.count++; return said; }
+    const wrong = req.metadata ? wrongAfter(n.after++) : wrongBefore(n.before++);
+    return wrong ? [{ type: "text", text: "0" }] : said;
+  };
+  return { ...p, n, others, go: async (o = {}) => { await quiet(() => verdict(p.P, { play: playing, ...o })); return readJson(p.P.verdict); } };
+}
+
+test("a fault that shows in 1 of 3 runs is run more before a fix is believed", async () => {
+  const p = await shaky((i) => i % 3 === 0);
+  try {
+    assert.equal((await p.go()).verdict, "FIXED"); assert.deepEqual(p.n, { before: 12, after: 12 });
+    assert.equal(p.others.count, 18, "steady tests are not run again");
+    assert.match(fs.readFileSync(p.P.report, "utf8"), /three \[complaint\]: 8\/12 -> 12\/12/);
+  } finally { p.end(); }
+});
+
+test("one unlucky run before the fix proves nothing", async () => {
+  const p = await shaky((i) => i === 0);
+  try {
+    const v = await p.go(); assert.equal(v.verdict, "NOT PROVEN"); assert.match(v.reasons.join(), /failed only 1 of 12 runs/); assert.throws(() => apply(p.P), /NOT PROVEN/);
+  } finally { p.end(); }
+});
+
+test("a fault that comes back in the extra runs is STILL BROKEN", async () => {
+  const p = await shaky((i) => i % 3 === 0, (i) => i === 4);
+  try {
+    const v = await p.go(); assert.equal(v.verdict, "STILL BROKEN"); assert.match(v.reasons.join(), /passes 5 of 6/); assert.deepEqual(p.n, { before: 6, after: 6 });
+    assert.deepEqual(Object.values(readJson(p.P.broken)), ["three"]);
+  } finally { p.end(); }
+});
+
+test("a clear fault costs no extra runs, and costly extra runs wait for a yes", async () => {
+  const clear = await shaky(() => true);
+  try { assert.equal((await clear.go()).verdict, "FIXED"); assert.deepEqual(clear.n, { before: 3, after: 3 }); } finally { clear.end(); }
+  const p = await shaky((i) => i % 3 === 0);
+  try {
+    const used = { calls: 1, input: 0, cacheWrite: 0, cacheRead: 0, output: 0, usd: 0.12, unpriced: 0, unknown: 0 }; // 24 runs: $2.88, 30 runs: $3.60
+    const log = () => fs.writeFileSync(p.P.costs, JSON.stringify({ kind: "run", model: readJson(p.P.settings).model, runs: 1, cost: { doctor: used, agent: used } }) + "\n");
+    log(); const v = await p.go(); assert.equal(v.verdict, "NOT PROVEN"); assert.match(v.reasons.join(), /\$3\.60.*--yes/); assert.deepEqual(p.n, { before: 3, after: 3 });
+    p.n.before = p.n.after = 0; log(); assert.equal((await p.go({ yes: true })).verdict, "FIXED");
+  } finally { p.end(); }
+});
+
+test("the odds of luck are right", () => {
+  assert.equal(luck(3, 3, 3).toFixed(4), "0.0500"); assert.equal(luck(1, 3, 3), 0.5); assert.equal(luck(4, 12, 12).toFixed(4), "0.0466");
 });

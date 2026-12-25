@@ -1,0 +1,5 @@
+{
+  "name": "fix-my-agent",
+  "owner": { "name": "Nishan" },
+  "plugins": [{ "name": "fix-my-agent", "source": "./", "description": "Finds the bug in your AI agent, fixes a copy, and proves the fix by running it before and after." }]
+}

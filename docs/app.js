@@ -13,8 +13,8 @@ const STEPS = [
 const play = $("#play"), goes = [...document.querySelectorAll("[data-go]")];
 let step = 1, timer, running = !calm;
 function show(n) {
-  step = n;
-  play.removeAttribute("data-step"); play.getBoundingClientRect(); play.dataset.step = n; // restarts this step's motion
+  if (n === step) $(".scene").getAnimations({ subtree: true }).forEach((a) => { if (a.animationName) a.currentTime = 0; }); // same step again: play it from the start
+  step = n; play.dataset.step = n;
   const [k, v, t, p] = STEPS[n - 1];
   $("#statk").textContent = k; $("#statv").textContent = v; $("#capt").textContent = t; $("#capp").textContent = p;
   goes.forEach((b, i) => { b.classList.toggle("past", i < n - 1); i === n - 1 ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });

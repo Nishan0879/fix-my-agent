@@ -14,7 +14,7 @@ const HELP = `node mend.mjs COMMAND [--project DIR]
   start                      make .fix-my-agent/ with an "original" and a "fixed" copy of the agent
   run [--on original|fixed] [--only id,id] [--repeat 2]   run tests and print what happened
   show ID [--on original|fixed]   print every recorded step of a test's last run
-  verdict [--repeat 3] [--yes]   run every test on both copies and decide. --yes: the person agreed to a costly one
+  verdict [--repeat 3] [--yes]   run every test on both copies and decide; a shaky complaint test is run up to 12 times. --yes: the person agreed to a costly one
   apply                      copy a FIXED fix into the project (only after the person agrees)
   clean                      delete .fix-my-agent/`;
 const save = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1)); };
@@ -77,7 +77,7 @@ export async function run(P, o) {
     remember(P, results); console.log(results.map(line).join("\n\n"));
   });
   const next = forecast(P, settings.model, tests.length * 6);
-  if (next) console.log(`A verdict on these ${tests.length} tests, before and after a fix, would take ${about(next)}.`);
+  if (next) console.log(`A verdict on these ${tests.length} tests, before and after a fix, would take ${about(next)}, more if a test is shaky.`);
 }
 
 function show(P, id, version) {
@@ -86,6 +86,14 @@ function show(P, id, version) {
   for (const s of r.steps) console.log(`\n--- step ${s.n} (${s.messagesSent} messages sent)\nreceived: ${clip(JSON.stringify(s.received), 3000)}${s.said ? `\nsaid: ${clip(s.said, 1500)}` : ""}${s.tools.length ? `\nused: ${clip(JSON.stringify(s.tools), 1500)}` : ""}${s.apiError ? `\nAPI error: ${s.apiError}` : ""}`);
   console.log(`\n${r.error ? `error: ${r.error}` : `final answer: ${r.answer}`}\nchecks: ${r.results.map((x) => `${x.pass ? "ok" : "FAILED"}: ${x.check}`).join("; ")}`);
 }
+
+const LUCK = 0.05, MOST_RUNS = 12;
+// How likely it is that all the failures fell on the original by chance, if the fix changed nothing (Fisher's exact test, for a fixed copy that never failed).
+export function luck(fails, before, after) {
+  let p = 1; for (let i = 0; i < fails; i++) p *= (before - i) / (before + after - i);
+  return p;
+}
+const join = (a, b) => ({ ...a, repeats: a.repeats + b.repeats, passes: a.passes + b.passes, pass: a.pass && b.pass, run: a.pass ? b.run : a.run });
 
 // The verdict comes from test results alone. "reasons" says what is missing.
 export function decide({ results, changed, problems, leak, dropped }) {
@@ -97,11 +105,13 @@ export function decide({ results, changed, problems, leak, dropped }) {
   if (stillBad.length) return { verdict: "STILL BROKEN", reasons: stillBad.map((r) => `${r.test.id} passes ${r.passes} of ${r.repeats} runs with the fix.`) };
   const reasons = [...problems];
   if (!shown.length) reasons.push("No complaint test fails on the original, so nothing shows that the fix repaired anything.");
+  const shaky = shown.filter((r) => { const f = of("complaint", "fixed").find((x) => x.test.id === r.test.id); return f && luck(r.repeats - r.passes, r.repeats, f.repeats) > LUCK + 1e-9; });
+  for (const r of shaky) reasons.push(`${r.test.id} failed only ${r.repeats - r.passes} of ${r.repeats} runs before the fix, so passing afterwards could be luck. Write a test that shows the fault more often.`);
   if (of("attack", "fixed").length < 2) reasons.push("The fix needs at least 2 attack tests.");
   if (!of("keep", "fixed").length) reasons.push("The fix needs at least 1 keep test, to show it did not make the agent too strict.");
   if (leak) reasons.push(`The fix contains "${leak}", which comes from a test. Fix the cause, not the example.`);
   for (const id of dropped) reasons.push(`The test "${id}" failed on a version of the fix and was then changed or removed. Put it back, or explain it in "set_aside".`);
-  return { verdict: reasons.length ? "NOT PROVEN" : "FIXED", reasons };
+  return { verdict: reasons.length ? "NOT PROVEN" : "FIXED", reasons, shaky: shaky.map((r) => r.test.id) };
 }
 
 export async function verdict(P, o) {
@@ -110,16 +120,28 @@ export async function verdict(P, o) {
   const jobs = tests.flatMap((test) => (files.length ? ["original", "fixed"] : ["original"]).map((version) => ({ test, version })));
   const repeats = Math.max(o.repeat ?? 3, 2), next = forecast(P, settings.model, jobs.length * repeats);
   if (next?.usd > ASK_ABOVE && !o.yes) throw new Error(`This verdict would take ${about(next)}. Nothing was run. Set "model" to "plan:haiku" to use far less, or ask the person and add --yes once they agree.`);
-  await metered(P, { kind: "verdict", model: settings.model, runs: jobs.length * repeats }, async () => {
-    const results = await runAll(P, settings, jobs, repeats, { play: o.play });
+  const entry = { kind: "verdict", model: settings.model, runs: jobs.length * repeats };
+  await metered(P, entry, async () => {
+    let results = await runAll(P, settings, jobs, repeats, { play: o.play });
     remember(P, results);
     const keys = new Set(tests.map(testKey)), excused = new Set(setAside.filter((x) => x?.id && x?.why).map((x) => x.id));
     const dropped = [...new Set(Object.entries(readJson(P.broken)).filter(([k, id]) => !keys.has(k) && !excused.has(id)).map(([, id]) => id))];
-    const v = decide({ results, changed: files.length > 0, problems, leak: memorised(P, files, tests), dropped });
+    const judged = () => decide({ results, changed: files.length > 0, problems, leak: memorised(P, files, tests), dropped });
+    let v = judged();
+    // Only luck stands between this fix and FIXED: run the shaky tests more, on both copies.
+    for (let ran = repeats; v.shaky?.length && v.shaky.length === v.reasons.length && ran < MOST_RUNS;) {
+      const more = Math.min(ran, MOST_RUNS - ran), again = jobs.filter((j) => v.shaky.includes(j.test.id)), total = forecast(P, settings.model, entry.runs + again.length * more);
+      if (total?.usd > ASK_ABOVE && !o.yes) { v.reasons.push(`More runs could settle it, but the whole verdict would then take ${about(total)}. Ask the person, and add --yes once they agree.`); break; }
+      console.log(`Shaky: ${v.shaky.join(", ")}. Running ${more} more times on both copies.`);
+      const extra = await runAll(P, settings, again, more, { play: o.play });
+      entry.runs += again.length * more; ran += more;
+      results = results.map((r) => { const e = extra.find((x) => x.test === r.test && x.version === r.version); return e ? join(r, e) : r; });
+      remember(P, results); v = judged();
+    }
     const at = (t, version) => { const r = results.find((x) => x.test === t && x.version === version); return r ? `${r.passes}/${r.repeats}` : "-"; };
     const count = (version) => results.filter((r) => r.version === version && r.pass).length;
     const diff = files.map((c) => unifiedDiff(c.file, c.was && String(c.was), String(c.now ?? ""))).join("");
-    const text = [`VERDICT: ${v.verdict}`, ...v.reasons.map((r) => `- ${r}`), "", `Tests passed: ${count("original")} of ${tests.length} before${files.length ? `, ${count("fixed")} of ${tests.length} after` : ""}. Each ran ${repeats} times and must pass every time.`,
+    const text = [`VERDICT: ${v.verdict}`, ...v.reasons.map((r) => `- ${r}`), "", `Tests passed: ${count("original")} of ${tests.length} before${files.length ? `, ${count("fixed")} of ${tests.length} after` : ""}. Each ran ${repeats} times${results.some((r) => r.repeats > repeats) ? " (shaky ones more)" : ""} and must pass every time.`,
       ...tests.map((t) => `  ${t.id} [${t.kind}]: ${at(t, "original")}${files.length ? ` -> ${at(t, "fixed")}` : ""}`), ...setAside.map((x) => `  set aside: ${x.id}: ${x.why ?? "NO REASON GIVEN"}`)].join("\n");
     save(P.verdict, { verdict: v.verdict, reasons: v.reasons, fix: fingerprint(files) });
     fs.writeFileSync(P.report, `# fix-my-agent report\n\n${new Date().toISOString().slice(0, 10)}, agent played by \`${settings.model}\`\n\n\`\`\`\n${text}\n\`\`\`\n\n## Tests\n\n${tests.map((t) => `- **${t.id}** (${t.kind}): ${t.turns.map((x) => `"${x}"`).join(", then ")}\n  - ${t.expect.map(describe).join("; ")}`).join("\n")}\n${diff ? `\n## Changes\n\n\`\`\`\`diff\n${diff}\`\`\`\`\n` : ""}`);

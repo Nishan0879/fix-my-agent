@@ -68,7 +68,7 @@ Then add to `tests.json`:
 Expect only what the agent's rules, its data or common sense clearly require. Run them on `fixed`. If one gets through, improve the fix and attack once more. Don't delete a test that caught you: the script remembers it. If such a test was mistaken, add `{"id": "...", "why": "..."}` to `"set_aside"`.
 
 ### 7. Verdict
-Run `M verdict`. It runs every test three times on both copies, which can take several minutes, so run it in the foreground with the longest timeout you have. If it ends up in the background, wait for it: never end your turn without a verdict. On NOT PROVEN or STILL BROKEN, use the reasons to improve and try again, up to three times. Then stop and say honestly where it stands. If the user's plan limit is reached, nothing is lost: the work folder stays, so carry on from it after the limit resets.
+Run `M verdict`. It runs every test three times on both copies. A complaint test that fails only some of the time before the fix is run up to 12 times on both, because passing afterwards could be luck. This can take several minutes, so run it in the foreground with the longest timeout you have. If it ends up in the background, wait for it: never end your turn without a verdict. On NOT PROVEN or STILL BROKEN, use the reasons to improve and try again, up to three times. If the reason is a shaky test, sharpen the test so the fault shows more often: don't just run the verdict again and hope. Then stop and say honestly where it stands. If the user's plan limit is reached, nothing is lost: the work folder stays, so carry on from it after the limit resets.
 
 ## Answer
 

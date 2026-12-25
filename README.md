@@ -59,6 +59,7 @@ If you only ask for a check, a reproduced bug is reported as **FAULT CONFIRMED**
 ## Why believe it
 
 - **It has to see the bug first.** A fix counts only if a test fails on your original agent.
+- **It doesn't trust luck.** AI agents don't answer the same way twice. If a complaint test fails only some of the time before the fix, it is run up to 12 times on both copies. If passing could still be luck, the verdict is NOT PROVEN.
 - **It attacks its own fix.** Steps in the opposite order, the same step twice, another customer.
 - **It can't cheat quietly.** A fix that contains a test's own details is refused, and so is dropping a test that caught it.
 - **It leaves healthy agents alone.**
